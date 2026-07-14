@@ -1,0 +1,47 @@
+/**app.wxss**/
+/* 全局主题与变量（避免使用 CSS 变量，兼容 WXSS） */
+html, body, page {
+  height: 100%;
+  background: #f6f7fb;
+  color: #111827;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.container {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* 常用卡片 */
+.card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  box-shadow: 0 12rpx 28rpx rgba(16,24,40,0.06);
+}
+
+/* 底部安全区域占位（适配 iPhone 底部手势条） */
+.safe-bottom { height: 34rpx; }
+
+/* 通用标题 */
+.page-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #111827;
+  margin: 24rpx 0;
+}
+
+/* 小进度条 */
+.progress {
+  height: 12rpx;
+  background: #f3f4f6;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+.progress > .bar { height: 100%; background: #5b8dff; }
+
+/* utility */
+.row { display:flex; align-items:center; justify-content:space-between; }
+.muted { color: #9ca3af; }
+

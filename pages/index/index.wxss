@@ -1,0 +1,56 @@
+page {
+  background: linear-gradient(180deg, #f7f9ff 0%, #f5f7ff 100%);
+}
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48rpx 32rpx;
+  box-sizing: border-box;
+}
+.hero-card {
+  background: #fff;
+  border-radius: 36rpx;
+  padding: 48rpx 32rpx;
+  box-shadow: 0 16rpx 40rpx rgba(91, 141, 255, 0.12);
+  margin-bottom: 32rpx;
+}
+.eyebrow {
+  display: block;
+  color: #5b8dff;
+  font-size: 24rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+.title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 12rpx;
+}
+.subtitle {
+  display: block;
+  color: #64748b;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.menu-btn {
+  border: 0;
+  border-radius: 999rpx;
+  padding: 24rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  background: #f5f7ff;
+  color: #334155;
+}
+.menu-btn.primary {
+  background: #5b8dff;
+  color: #fff;
+}

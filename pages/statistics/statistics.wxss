@@ -1,0 +1,19 @@
+page { background: #f5f7ff; }
+.page { padding: 24rpx; box-sizing: border-box; min-height: 100vh; }
+.header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 20rpx; }
+.title { display:block; font-size: 34rpx; font-weight:700; color:#1f2937; }
+.subtitle { display:block; color:#64748b; font-size:24rpx; margin-top:6rpx; }
+.views { display:flex; gap:8rpx; }
+.vbtn { padding: 10rpx 16rpx; border-radius:999rpx; border:0; background:#eef2ff; color:#64748b; font-size:24rpx; }
+.vbtn.active { background:#5b8dff; color:#fff; }
+.nodata { color:#94a3b8; text-align:center; padding:80rpx 0; }
+.card { background:#fff; border-radius:24rpx; padding:20rpx; box-shadow: 0 10rpx 30rpx rgba(48,63,95,0.06); }
+.legend { margin-top:20rpx; background:#fff; border-radius:24rpx; padding:20rpx; box-shadow: 0 10rpx 30rpx rgba(48,63,95,0.06); }
+.legend-item { display:flex; align-items:center; margin-bottom:10rpx; }
+.color { width:18rpx; height:18rpx; border-radius:50%; margin-right:10rpx; }
+.label { font-size:24rpx; color:#334155; }
+.bottom-nav {
+  display:flex; justify-content:space-between; margin-top:24rpx; padding:16rpx 8rpx; background:#fff; border-radius:999rpx; box-shadow:0 8rpx 20rpx rgba(15,23,42,0.06);
+}
+.nav-item { flex:1; text-align:center; font-size:24rpx; color:#94a3b8; padding:10rpx 0; }
+.nav-item.active { color:#5b8dff; font-weight:700; }

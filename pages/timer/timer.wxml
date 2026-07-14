@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="header">
+    <view>
+      <text class="date">{{currentDate}}</text>
+      <text class="title">把握今天，做时间的主人</text>
+    </view>
+    <view class="notify-icon">🔔</view>
+  </view>
+
+  <view class="project-card">
+    <view class="project-row">
+      <text class="project-icon">💻</text>
+      <input class="project-select" placeholder="学习编程" value="{{project}}" bindinput="onProjectInput" />
+      <text class="project-arrow">▾</text>
+    </view>
+  </view>
+
+  <view class="timer-panel">
+    <view class="timer-ring">
+      <view class="timer-dot"></view>
+      <view class="timer-inner">
+        <text class="timer-display">{{displayTime}}</text>
+        <text class="timer-status">{{statusText}}</text>
+      </view>
+    </view>
+
+    <view class="button-row">
+      <button class="circle-btn play" bindtap="handleStart">▶</button>
+      <button class="circle-btn stop" bindtap="handleEnd">■</button>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="tab-item active">计时</view>
+    <view class="tab-item">日历</view>
+    <view class="tab-item">统计</view>
+    <view class="tab-item">项目</view>
+  </view>
+</view>

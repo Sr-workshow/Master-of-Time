@@ -1,0 +1,133 @@
+<view class="page">
+  <view class="header">
+    <button class="nav-btn" bindtap="prevMonth">◀</button>
+    <text class="month">{{monthLabel}}</text>
+    <button class="nav-btn" bindtap="nextMonth">▶</button>
+  </view>
+
+  <view class="view-switch">
+    <button class="switch-btn {{viewType==='axis' ? 'active' : ''}}" bindtap="setView" data-view="axis">轴视图</button>
+    <button class="switch-btn {{viewType==='block' ? 'active' : ''}}" bindtap="setView" data-view="block">块视图</button>
+    <button class="switch-btn {{viewType==='day' ? 'active' : ''}}" bindtap="setView" data-view="day">日视图</button>
+    <button class="switch-btn {{viewType==='week' ? 'active' : ''}}" bindtap="setView" data-view="week">周视图</button>
+  </view>
+
+  <view class="weekdays">
+    <view>日</view>
+    <view>一</view>
+    <view>二</view>
+    <view>三</view>
+    <view>四</view>
+    <view>五</view>
+    <view>六</view>
+  </view>
+
+  <block wx:if="{{viewType==='day' || viewType==='week'}}">
+    <view class="grid">
+      <block wx:for="{{days}}" wx:key="index">
+        <view class="cell {{item.empty ? 'empty' : ''}} {{item.hasRecord ? 'has-record' : ''}}" data-date="{{item.date}}" bindtap="selectDay">
+          <text wx:if="{{!item.empty}}">{{item.day}}</text>
+          <view wx:if="{{item.hasRecord}}" class="dot"></view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <block wx:if="{{viewType==='axis'}}">
+    <view class="axis-list">
+      <block wx:for="{{grouped}}" wx:key="0">
+        <view class="axis-day">
+          <text class="axis-date">{{item.date}}</text>
+          <block wx:for="{{item.items}}" wx:key="id">
+            <view class="axis-item card">
+              <view class="row">
+                <text style="font-weight:700">{{item.project}}</text>
+                <text class="muted">{{Math.round(item.duration/60)}} 分钟</text>
+              </view>
+              <text class="muted">{{item.startTime}} - {{item.endTime}}</text>
+              <text class="muted">{{item.note}}</text>
+            </view>
+          </block>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <block wx:if="{{viewType==='block'}}">
+    <view class="blocks">
+      <block wx:for="{{grouped}}" wx:key="0">
+        <view class="block-day">
+          <text class="block-date">{{item.date}}</text>
+          <block wx:for="{{item.items}}" wx:key="id">
+            <view class="task-card card" style="margin-top:12rpx;">
+              <view class="row">
+                <text style="font-weight:700">{{item.project}}</text>
+                <text class="muted">{{Math.round(item.duration/60)}} 分钟</text>
+              </view>
+              <text class="muted">{{item.startTime}} - {{item.endTime}}</text>
+              <text class="muted">{{item.note}}</text>
+            </view>
+          </block>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <block wx:if="{{viewType==='day'}}">
+    <view class="day-view">
+      <view class="hours-col">
+        <block wx:for="{{dayHours}}" wx:key="index">
+          <view class="hour-row"><text class="muted">{{item}}</text></view>
+        </block>
+      </view>
+      <view class="day-timeline">
+        <view class="timeline-inner">
+          <block wx:for="{{dayViewItems}}" wx:key="id">
+            <view class="time-block card" style="top:{{item.top}}rpx; height:{{item.height}}rpx; left:{{item.left}}; right:{{item.right}};">
+              <text style="font-weight:700">{{item.project}}</text>
+              <text class="muted">{{Math.round(item.duration/60)}} 分钟</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:if="{{viewType==='week'}}">
+    <view class="week-view row">
+      <block wx:for="{{weekData}}" wx:key="date">
+        <view class="week-col card">
+          <text class="block-date">{{item.dateLabel}}</text>
+          <view class="week-bar" style="height:120rpx; display:flex; align-items:flex-end; justify-content:center;">
+            <view style="width:30rpx; height: {{item.barHeight}}rpx; background: {{item.color}}; border-radius:6rpx;"></view>
+          </view>
+          <text class="muted">{{item.minutes}} 分钟</text>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <view class="records-card">
+    <text class="list-title" wx:if="{{selectedDate}}">{{selectedDate}} 的记录</text>
+    <text class="list-title" wx:else>请选择日期查看记录</text>
+    <block wx:if="{{dayRecords.length>0}}">
+      <block wx:for="{{dayRecords}}" wx:key="id">
+        <view class="record">
+          <view class="record-top">
+            <text class="r-project">{{item.project}}</text>
+            <text class="r-duration">{{item.duration}} 秒</text>
+          </view>
+          <text class="r-time">{{item.startTime}} — {{item.endTime}}</text>
+          <text class="r-note">{{item.note || '无备注'}}</text>
+        </view>
+      </block>
+    </block>
+  </view>
+
+  <view class="bottom-nav">
+    <view class="nav-item" bindtap="goTimer">计时</view>
+    <view class="nav-item active" bindtap="goCalendar">日历</view>
+    <view class="nav-item" bindtap="goStatistics">统计</view>
+    <view class="nav-item" bindtap="goIndex">首页</view>
+  </view>
+</view>

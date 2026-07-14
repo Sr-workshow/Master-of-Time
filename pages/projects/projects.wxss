@@ -1,0 +1,4 @@
+.page { padding-bottom: 20rpx; }
+.page-inner { padding-top: 20rpx; }
+.card { display:block; }
+.card image { background:#fff }

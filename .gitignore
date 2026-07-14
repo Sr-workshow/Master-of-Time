@@ -1,0 +1,11 @@
+# 仅忽略 IDE 和系统文件
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+node_modules/
