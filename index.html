@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时间的主人</title>
+<style>
+/* ============================== Reset & Base ============================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1115;--bg-card:#181b22;--bg-hover:#1e2230;--bg-input:#131620;
+  --border:#2a2f3a;--border-hover:#3a4150;
+  --text:#e4e7ec;--text-dim:#9aa3b2;--text-faint:#5d6573;
+  --primary:#5b8def;--primary-dim:#3b6dd6;--primary-glow:rgba(91,141,239,.15);
+  --green:#4ec9a8;--green-dim:#3da98a;--green-glow:rgba(78,201,168,.12);
+  --orange:#e8a857;--red:#e85d6d;--purple:#b388e8;--cyan:#5dcfe8;--yellow:#e8d157;--pink:#e87daa;
+  --radius:10px;--radius-sm:6px;--radius-xs:4px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:"SF Mono","Fira Code","Cascadia Code",Consolas,"Courier New",monospace;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.6;overflow:hidden}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit;font-size:inherit;outline:none;border:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2a2f3a;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#3a4150}
+
+/* ============================== Layout ============================== */
+#app{display:flex;height:100vh}
+.sidebar{width:200px;min-width:200px;background:var(--bg-card);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 0;flex-shrink:0}
+.sidebar-brand{padding:0 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;color:var(--text)}
+.sidebar-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 8px var(--primary)}
+.nav{flex:1;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text-dim);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{background:var(--bg-hover);color:var(--text)}
+.nav-item.active{color:var(--primary);border-left-color:var(--primary);background:var(--primary-glow)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.sidebar-footer{padding:12px 20px;border-top:1px solid var(--border);font-size:14px;color:var(--text-faint)}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* ============================== Page container ============================== */
+.page{display:none;flex:1;flex-direction:column;padding:24px 32px}
+.page.active{display:flex}
+
+/* ============================== Page header ============================== */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-title{font-size:26px;font-weight:600;display:flex;align-items:center;gap:8px}
+.page-subtitle{font-size:15px;color:var(--text-dim);margin-top:4px}
+.page-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ============================== Buttons ============================== */
+.btn{padding:9px 18px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);transition:all .15s;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--border-hover);color:var(--text);background:var(--bg-hover)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dim);border-color:var(--primary-dim)}
+.btn-green{background:var(--green-dim);border-color:var(--green-dim);color:#fff}
+.btn-green:hover{background:var(--green);border-color:var(--green)}
+.btn-red{color:var(--red);border-color:transparent}
+.btn-red:hover{background:rgba(232,93,109,.1);border-color:rgba(232,93,109,.3)}
+.btn-sm{padding:6px 12px;font-size:14px;border-radius:var(--radius-xs)}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center}
+.btn svg{width:15px;height:15px}
+
+/* ============================== Forms ============================== */
+.form-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:14px;color:var(--text-dim);font-weight:500}
+.input{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);transition:border-color .15s;width:100%}
+.input:focus{border-color:var(--primary)}
+.input::placeholder{color:var(--text-faint)}
+select.input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3b2' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:30px}
+.form-hint{font-size:13px;color:var(--text-faint)}
+.color-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ============================== Quick log panel ============================== */
+.quick-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.quick-tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.quick-tab{padding:10px 24px;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-size:15px;font-weight:500}
+.quick-tab:hover{color:var(--text)}
+.quick-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.quick-content{display:none}
+.quick-content.active{display:block}
+.quick-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.quick-form .form-group{flex:1;min-width:120px}
+.quick-form .btn{height:36px}
+
+/* ============================== Timer banner ============================== */
+.timer-banner{background:var(--green-glow);border:1px solid rgba(78,201,168,.3);border-radius:var(--radius);padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.timer-banner .timer-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer-banner .timer-dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.timer-banner .timer-label{color:var(--green);font-weight:600;font-size:17px}
+.timer-banner .timer-time{font-family:var(--mono);font-size:24px;color:var(--green)}
+.timer-banner .timer-meta{font-size:14px;color:var(--text-dim)}
+
+/* ============================== Record list ============================== */
+.record-list{display:flex;flex-direction:column;gap:6px}
+.record-day-header{font-size:15px;color:var(--text-dim);font-weight:600;padding:12px 0 4px;display:flex;align-items:center;justify-content:space-between}
+.record-day-header .day-total{font-family:var(--mono);font-size:14px;color:var(--text-faint)}
+.record-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;display:flex;align-items:center;gap:14px;transition:all .15s}
+.record-item:hover{border-color:var(--border-hover);background:var(--bg-hover)}
+.record-item .tag-color{width:4px;height:36px;border-radius:2px;flex-shrink:0}
+.record-item .time-block{font-family:var(--mono);font-size:15px;color:var(--text-dim);min-width:100px}
+.record-item .time-block .duration{color:var(--text);font-weight:500}
+.record-item .activity-block{flex:1;min-width:0}
+.record-item .activity-block .activity{font-size:16px;font-weight:500}
+.record-item .activity-block .note{font-size:14px;color:var(--text-faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.record-item .tag-badge{font-size:13px;padding:3px 10px;border-radius:10px;font-weight:500;flex-shrink:0}
+.record-item .actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.record-item:hover .actions{opacity:1}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-faint)}
+.empty-state svg{width:48px;height:48px;margin-bottom:16px;opacity:.3}
+.empty-state .empty-title{font-size:18px;color:var(--text-dim);margin-bottom:4px}
+.empty-state .empty-desc{font-size:15px}
+
+/* ============================== Stats ============================== */
+.stats-overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.stat-card .stat-label{font-size:14px;color:var(--text-dim);margin-bottom:6px}
+.stat-card .stat-value{font-size:28px;font-weight:600;font-family:var(--mono)}
+.stat-card .stat-sub{font-size:13px;color:var(--text-faint);margin-top:4px}
+.stats-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.stats-section-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.tag-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.tag-bar-label{width:70px;font-size:15px;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.tag-bar-track{flex:1;height:24px;background:var(--bg-input);border-radius:var(--radius-xs);overflow:hidden;position:relative}
+.tag-bar-fill{height:100%;border-radius:var(--radius-xs);transition:width .5s ease;min-width:2px}
+.tag-bar-value{font-family:var(--mono);font-size:14px;width:70px;text-align:right;flex-shrink:0}
+.tag-bar-pct{font-family:var(--mono);font-size:13px;color:var(--text-faint);width:50px;text-align:right;flex-shrink:0}
+.daily-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.daily-bar-row:last-child{border-bottom:none}
+.daily-bar-date{width:100px;font-family:var(--mono);font-size:14px;color:var(--text-dim);flex-shrink:0}
+.daily-bar-track{flex:1;height:18px;background:var(--bg-input);border-radius:var(--radius-xs);overflow:hidden;display:flex}
+.daily-bar-seg{height:100%;transition:width .5s ease;min-width:0}
+.daily-bar-value{font-family:var(--mono);font-size:14px;width:55px;text-align:right;flex-shrink:0}
+
+/* ============================== Date selector ============================== */
+.date-nav{display:flex;align-items:center;gap:8px}
+.date-nav .date-display{font-family:var(--mono);font-size:17px;min-width:200px;text-align:center}
+.date-nav button{width:30px;height:30px;border-radius:var(--radius-xs);background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.date-nav button:hover{border-color:var(--border-hover);color:var(--text)}
+.seg{display:flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.seg button{padding:8px 16px;background:var(--bg-card);color:var(--text-dim);transition:all .15s;border:none;border-right:1px solid var(--border);font-size:14px}
+.seg button:last-child{border-right:none}
+.seg button.active{background:var(--primary);color:#fff}
+
+/* ============================== Modal ============================== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(2px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:90%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.modal-body{margin-bottom:20px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px}
+
+/* ============================== Tag manager ============================== */
+.tag-list{display:flex;flex-direction:column;gap:8px}
+.tag-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.tag-row .tag-info{flex:1;display:flex;align-items:center;gap:8px}
+.tag-row .tag-name{font-size:16px;font-weight:500}
+.tag-row .tag-count{font-size:14px;color:var(--text-faint)}
+.tag-color-picker{width:28px;height:28px;border-radius:var(--radius-xs);border:1px solid var(--border);cursor:pointer;padding:0;background:none}
+
+/* ============================== Toast ============================== */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 24px;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:toastIn .3s ease}
+.toast.success{border-color:rgba(78,201,168,.4)}
+.toast.success .toast-icon{color:var(--green)}
+.toast.error{border-color:rgba(232,93,109,.4)}
+.toast.error .toast-icon{color:var(--red)}
+.toast.info .toast-icon{color:var(--primary)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============================== Misc ============================== */
+.hidden{display:none!important}
+.flex-spacer{flex:1}
+.date-picker{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--mono);font-size:15px;color-scheme:dark}
+select.input option{background:var(--bg-card)}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ==================== Sidebar ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="dot"></span>
+      <span>时间的主人</span>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-item active" data-page="dashboard" onclick="navTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>概览</span>
+      </div>
+      <div class="nav-item" data-page="records" onclick="navTo('records')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="3.5" cy="18" r="1.5"/></svg>
+        <span>记录</span>
+      </div>
+      <div class="nav-item" data-page="stats" onclick="navTo('stats')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>统计</span>
+      </div>
+      <div class="nav-item" data-page="tags" onclick="navTo('tags')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>标签</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="footer-stats"></div>
+    </div>
+  </aside>
+
+  <!-- ==================== Main ==================== -->
+  <main class="main">
+
+    <!-- ==================== Page: Dashboard ==================== -->
+    <div class="page active" id="page-dashboard">
+      <div id="timer-banner-container"></div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">概览</div>
+          <div class="page-subtitle" id="dashboard-date"></div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openQuickLog()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            记录时间
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick log panel -->
+      <div class="quick-panel" id="quick-panel" style="display:none">
+        <div class="quick-tabs">
+          <div class="quick-tab active" data-tab="manual" onclick="switchQuickTab('manual')">手动记录</div>
+          <div class="quick-tab" data-tab="timer" onclick="switchQuickTab('timer')">计时模式</div>
+        </div>
+
+        <!-- Manual form -->
+        <div class="quick-content active" id="tab-manual">
+          <div class="quick-form">
+            <div class="form-group" style="min-width:160px">
+              <label class="form-label">日期</label>
+              <input type="date" class="input date-picker" id="m-date">
+            </div>
+            <div class="form-group" style="max-width:90px">
+              <label class="form-label">开始</label>
+              <input type="time" class="input" id="m-start">
+            </div>
+            <div class="form-group" style="max-width:90px">
+              <label class="form-label">结束</label>
+              <input type="time" class="input" id="m-end">
+            </div>
+            <div class="form-group" style="min-width:140px">
+              <label class="form-label">事项</label>
+              <input type="text" class="input" id="m-activity" placeholder="做了什么">
+            </div>
+            <div class="form-group" style="max-width:120px">
+              <label class="form-label">分类</label>
+              <select class="input" id="m-tag"></select>
+            </div>
+            <div class="form-group" style="min-width:140px;flex:2">
+              <label class="form-label">备注</label>
+              <input type="text" class="input" id="m-note" placeholder="可选">
+            </div>
+            <button class="btn btn-primary" onclick="submitManualLog()">记录</button>
+          </div>
+        </div>
+
+        <!-- Timer form -->
+        <div class="quick-content" id="tab-timer">
+          <div class="quick-form">
+            <div class="form-group" style="min-width:140px">
+              <label class="form-label">事项</label>
+              <input type="text" class="input" id="t-activity" placeholder="正在做什么">
+            </div>
+            <div class="form-group" style="max-width:120px">
+              <label class="form-label">分类</label>
+              <select class="input" id="t-tag"></select>
+            </div>
+            <div class="form-group" style="min-width:140px;flex:2">
+              <label class="form-label">备注</label>
+              <input type="text" class="input" id="t-note" placeholder="可选">
+            </div>
+            <button class="btn btn-green" onclick="startTimer()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              开始
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today stats overview -->
+      <div class="stats-overview" id="dashboard-stats"></div>
+
+      <!-- Today records -->
+      <div style="flex:1">
+        <div class="record-day-header">
+          <span>今日记录</span>
+          <span class="day-total" id="today-total"></span>
+        </div>
+        <div class="record-list" id="dashboard-records"></div>
+      </div>
+    </div>
+
+    <!-- ==================== Page: Records ==================== -->
+    <div class="page" id="page-records">
+      <div id="timer-banner-container-2"></div>
+      <div class="page-header">
+        <div>
+          <div class="page-title">记录</div>
+          <div class="page-subtitle">查看和管理所有时间记录</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openQuickLog()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            记录时间
+          </button>
+        </div>
+      </div>
+
+      <div class="quick-panel" id="quick-panel-2" style="display:none">
+        <!-- Same quick panel, shared via JS injection -->
+      </div>
+
+      <!-- Filters -->
+      <div class="form-row" style="margin-bottom:16px">
+        <div class="seg">
+          <button class="active" onclick="setRecordView('all', this)">全部</button>
+          <button onclick="setRecordView('day', this)">按天</button>
+          <button onclick="setRecordView('range', this)">范围</button>
+        </div>
+        <div class="date-nav" id="date-nav" style="display:none">
+          <button onclick="shiftDate(-1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="date-display" id="record-date-display"></span>
+          <button onclick="shiftDate(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div id="range-nav" style="display:none;gap:8px;align-items:center">
+          <input type="date" class="input date-picker" id="range-start" style="max-width:150px">
+          <span style="color:var(--text-faint)">~</span>
+          <input type="date" class="input date-picker" id="range-end" style="max-width:150px">
+          <button class="btn btn-sm" onclick="applyRange()">查看</button>
+        </div>
+        <select class="input" id="filter-tag" style="max-width:120px" onchange="renderRecords()">
+          <option value="">全部分类</option>
+        </select>
+        <div class="flex-spacer"></div>
+        <button class="btn btn-sm" onclick="exportData()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出
+        </button>
+        <button class="btn btn-sm" onclick="document.getElementById('import-file').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          导入
+        </button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+
+      <div style="flex:1" id="records-container"></div>
+    </div>
+
+    <!-- ==================== Page: Stats ==================== -->
+    <div class="page" id="page-stats">
+      <div class="page-header">
+        <div>
+          <div class="page-title">统计</div>
+          <div class="page-subtitle" id="stats-subtitle"></div>
+        </div>
+        <div class="page-actions">
+          <div class="seg">
+            <button class="active" onclick="setStatsView('day', this)">日</button>
+            <button onclick="setStatsView('week', this)">周</button>
+            <button onclick="setStatsView('month', this)">月</button>
+          </div>
+          <div class="date-nav" id="stats-date-nav">
+            <button onclick="shiftStatsDate(-1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="date-display" id="stats-date-display"></span>
+            <button onclick="shiftStatsDate(1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-sm" onclick="goStatsToday()">今天</button>
+        </div>
+      </div>
+
+      <div class="stats-overview" id="stats-overview"></div>
+      <div class="stats-section" id="stats-by-tag"></div>
+      <div class="stats-section" id="stats-by-day" style="display:none"></div>
+    </div>
+
+    <!-- ==================== Page: Tags ==================== -->
+    <div class="page" id="page-tags">
+      <div class="page-header">
+        <div>
+          <div class="page-title">标签管理</div>
+          <div class="page-subtitle">管理分类标签和颜色</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="openAddTagModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            新建标签
+          </button>
+        </div>
+      </div>
+      <div class="tag-list" id="tag-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ==================== Edit Modal ==================== -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>编辑记录</span>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('edit-modal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">日期</label>
+          <input type="date" class="input date-picker" id="edit-date">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">开始时间</label>
+          <input type="time" class="input" id="edit-start">
+        </div>
+        <div class="form-group" style="flex:1">
+          <label class="form-label">结束时间</label>
+          <input type="time" class="input" id="edit-end">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">事项</label>
+          <input type="text" class="input" id="edit-activity">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">分类</label>
+          <select class="input" id="edit-tag"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">备注</label>
+          <input type="text" class="input" id="edit-note">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('edit-modal')">取消</button>
+      <button class="btn btn-primary" onclick="saveEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Add Tag Modal ==================== -->
+<div class="modal-overlay" id="tag-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="tag-modal-title">新建标签</span>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('tag-modal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="tag-edit-index">
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">标签名称</label>
+          <input type="text" class="input" id="tag-name-input" placeholder="如: 阅读">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label class="form-label">颜色</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="tag-color-picker">
+            <div class="color-pick-swatch" data-color="#5b8def" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#5b8def;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#4ec9a8" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#4ec9a8;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#e8a857" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#e8a857;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#e85d6d" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#e85d6d;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#b388e8" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#b388e8;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#5dcfe8" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#5dcfe8;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#e8d157" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#e8d157;border:2px solid transparent"></div>
+            <div class="color-pick-swatch" data-color="#e87daa" style="width:28px;height:28px;border-radius:4px;cursor:pointer;background:#e87daa;border:2px solid transparent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('tag-modal')">取消</button>
+      <button class="btn btn-primary" onclick="saveTag()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Confirm Modal ==================== -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title" id="confirm-title">确认</div>
+    <div class="modal-body" id="confirm-body" style="font-size:16px;color:var(--text-dim)"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('confirm-modal')">取消</button>
+      <button class="btn btn-primary" id="confirm-ok-btn">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+// State
+// ============================================================
+let state = {
+  records: [],
+  tags: [
+    {name:"工作", color:"#5b8def"},
+    {name:"学习", color:"#4ec9a8"},
+    {name:"生活", color:"#e8a857"},
+    {name:"运动", color:"#e85d6d"},
+    {name:"娱乐", color:"#b388e8"},
+    {name:"休息", color:"#5dcfe8"},
+    {name:"其他", color:"#9aa3b2"},
+  ],
+  doing: null, // {activity, tag, note, startTime: ISO string}
+};
+
+let ui = {
+  currentPage: 'dashboard',
+  quickPanelOpen: false,
+  quickTab: 'manual',
+  recordView: 'all',     // all | day | range
+  recordDate: null,      // Date object for day view
+  rangeStart: null,
+  rangeEnd: null,
+  statsView: 'day',      // day | week | month
+  statsDate: null,       // Date object
+  selectedColor: '#5b8def',
+  editingTagIndex: -1,
+  confirmCallback: null,
+};
+
+// ============================================================
+// Persistence
+// ============================================================
+const STORAGE_KEY = 'timemaster_data';
+
+function saveState() {
+  const data = {records: state.records, tags: state.tags, doing: state.doing};
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const data = JSON.parse(raw);
+      state.records = data.records || [];
+      state.tags = data.tags || state.tags;
+      state.doing = data.doing || null;
+    } catch(e) { console.error('Load failed:', e); }
+  }
+}
+
+// ============================================================
+// Time utilities
+// ============================================================
+function pad(n) { return String(n).padStart(2, '0'); }
+function todayStr() { return formatDate(new Date()); }
+function formatDate(d) { return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function parseDateStr(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function nowTimeStr() { const n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+function parseTimeStr(s) { const [h,m] = s.split(':').map(Number); return h*60+m; }
+function calcDuration(start, end) {
+  let s = parseTimeStr(start), e = parseTimeStr(end);
+  if (e < s) e += 24*60;
+  return e - s;
+}
+function formatDuration(mins) {
+  if (mins == null || mins === 0) return '0m';
+  const h = Math.floor(mins/60), m = mins%60;
+  if (h === 0) return m + 'm';
+  if (m === 0) return h + 'h';
+  return h + 'h' + m + 'm';
+}
+function getWeekRange(d) {
+  const day = d.getDay() || 7; // Sunday=7
+  const monday = new Date(d); monday.setDate(d.getDate() - day + 1);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  return [monday, sunday];
+}
+function getMonthRange(d) {
+  return [new Date(d.getFullYear(), d.getMonth(), 1), new Date(d.getFullYear(), d.getMonth()+1, 0)];
+}
+function nextId() {
+  return state.records.length === 0 ? 1 : Math.max(...state.records.map(r => r.id || 0)) + 1;
+}
+
+// ============================================================
+// Navigation
+// ============================================================
+function navTo(page) {
+  ui.currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === 'page-' + page));
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'records') renderRecords();
+  if (page === 'stats') renderStats();
+  if (page === 'tags') renderTagsPage();
+}
+
+// ============================================================
+// Quick panel
+// ============================================================
+function openQuickLog() {
+  ui.quickPanelOpen = !ui.quickPanelOpen;
+  const p1 = document.getElementById('quick-panel');
+  const p2 = document.getElementById('quick-panel-2');
+  [p1, p2].forEach(p => p && (p.style.display = ui.quickPanelOpen ? 'block' : 'none'));
+  if (ui.quickPanelOpen) {
+    // Pre-fill defaults
+    document.getElementById('m-date').value = todayStr();
+    document.getElementById('m-start').value = nowTimeStr();
+    // Sync tag selects
+    syncTagSelects();
+  }
+}
+function switchQuickTab(tab) {
+  ui.quickTab = tab;
+  document.querySelectorAll('.quick-tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.quick-content').forEach(el => el.classList.toggle('active', el.id === 'tab-' + tab));
+}
+
+// ============================================================
+// Tag helpers
+// ============================================================
+function getTag(name) { return state.tags.find(t => t.name === name) || state.tags[state.tags.length-1]; }
+function getTagColor(name) { const t = getTag(name); return t ? t.color : '#9aa3b2'; }
+
+function syncTagSelects() {
+  const opts = state.tags.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+  ['m-tag','t-tag','edit-tag','filter-tag'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const cur = el.value;
+      el.innerHTML = id === 'filter-tag' ? '<option value="">全部分类</option>' + opts : opts;
+      if (cur) el.value = cur;
+    }
+  });
+}
+
+// ============================================================
+// Manual log
+// ============================================================
+function submitManualLog() {
+  const date = document.getElementById('m-date').value;
+  const start = document.getElementById('m-start').value;
+  const end = document.getElementById('m-end').value;
+  const activity = document.getElementById('m-activity').value.trim();
+  const tag = document.getElementById('m-tag').value;
+  const note = document.getElementById('m-note').value.trim();
+
+  if (!activity) { toast('请输入事项名称', 'error'); return; }
+  if (!start) { toast('请输入开始时间', 'error'); return; }
+  if (!end) { toast('请输入结束时间', 'error'); return; }
+
+  const duration = calcDuration(start, end);
+  if (duration <= 0) { toast('结束时间必须晚于开始时间', 'error'); return; }
+
+  const record = {
+    id: nextId(),
+    date: date,
+    start: start,
+    end: end,
+    duration: duration,
+    activity: activity,
+    tag: tag,
+    note: note,
+  };
+  state.records.push(record);
+  saveState();
+  toast('已记录: ' + activity, 'success');
+
+  // Reset form
+  document.getElementById('m-activity').value = '';
+  document.getElementById('m-note').value = '';
+  document.getElementById('m-end').value = '';
+  document.getElementById('m-start').value = nowTimeStr();
+
+  renderAll();
+}
+
+// ============================================================
+// Timer
+// ============================================================
+function startTimer() {
+  if (state.doing) {
+    toast('已有正在进行的任务，请先结束', 'error');
+    return;
+  }
+  const activity = document.getElementById('t-activity').value.trim();
+  const tag = document.getElementById('t-tag').value;
+  const note = document.getElementById('t-note').value.trim();
+  if (!activity) { toast('请输入事项名称', 'error'); return; }
+
+  state.doing = {
+    activity: activity,
+    tag: tag,
+    note: note,
+    startTime: new Date().toISOString(),
+  };
+  saveState();
+  toast('计时开始: ' + activity, 'success');
+  document.getElementById('t-activity').value = '';
+  document.getElementById('t-note').value = '';
+  renderAll();
+}
+
+function stopTimer() {
+  if (!state.doing) return;
+  const start = new Date(state.doing.startTime);
+  const end = new Date();
+  const duration = Math.round((end - start) / 60000);
+  const record = {
+    id: nextId(),
+    date: formatDate(start),
+    start: pad(start.getHours()) + ':' + pad(start.getMinutes()),
+    end: pad(end.getHours()) + ':' + pad(end.getMinutes()),
+    duration: duration,
+    activity: state.doing.activity,
+    tag: state.doing.tag,
+    note: state.doing.note,
+  };
+  state.records.push(record);
+  state.doing = null;
+  saveState();
+  toast('已完成: ' + record.activity + ' (' + formatDuration(duration) + ')', 'success');
+  renderAll();
+}
+
+function cancelTimer() {
+  state.doing = null;
+  saveState();
+  toast('已取消计时', 'info');
+  renderAll();
+}
+
+// ============================================================
+// Render: Timer banner
+// ============================================================
+function renderTimerBanner(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  if (!state.doing) { c.innerHTML = ''; return; }
+  const start = new Date(state.doing.startTime);
+  const elapsed = Math.round((new Date() - start) / 60000);
+  c.innerHTML = `
+    <div class="timer-banner">
+      <div class="timer-info">
+        <div class="timer-dot"></div>
+        <div>
+          <div class="timer-label">[<span style="color:${getTagColor(state.doing.tag)}">${esc(state.doing.tag)}</span>] ${esc(state.doing.activity)}</div>
+          <div class="timer-meta">开始于 ${pad(start.getHours())}:${pad(start.getMinutes())} · 已用 <span class="timer-time" id="timer-elapsed">${formatDuration(elapsed)}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-green btn-sm" onclick="stopTimer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          完成
+        </button>
+        <button class="btn btn-sm btn-red" onclick="cancelTimer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          取消
+        </button>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// Render: Dashboard
+// ============================================================
+function renderDashboard() {
+  renderTimerBanner('timer-banner-container');
+  document.getElementById('dashboard-date').textContent = formatDate(new Date()) + ' ' + ['周日','周一','周二','周三','周四','周五','周六'][new Date().getDay()];
+
+  const today = todayStr();
+  const recs = state.records.filter(r => r.date === today).sort((a,b) => a.start.localeCompare(b.start));
+  const totalMin = recs.reduce((s,r) => s + (r.duration||0), 0);
+
+  // Stats overview cards
+  const tagMap = {};
+  recs.forEach(r => {
+    const t = r.tag || '其他';
+    tagMap[t] = (tagMap[t]||0) + (r.duration||0);
+  });
+  const topTag = Object.entries(tagMap).sort((a,b) => b[1]-a[1])[0];
+
+  const weekRange = getWeekRange(new Date());
+  const weekRecs = state.records.filter(r => r.date >= formatDate(weekRange[0]) && r.date <= formatDate(weekRange[1]));
+  const weekTotal = weekRecs.reduce((s,r) => s + (r.duration||0), 0);
+
+  document.getElementById('dashboard-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">今日时长</div>
+      <div class="stat-value">${formatDuration(totalMin)}</div>
+      <div class="stat-sub">${recs.length} 条记录</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">本周时长</div>
+      <div class="stat-value">${formatDuration(weekTotal)}</div>
+      <div class="stat-sub">${weekRecs.length} 条记录</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">最多分类</div>
+      <div class="stat-value" style="font-size:20px;color:${topTag ? getTagColor(topTag[0]) : 'var(--text-faint)'}">${topTag ? topTag[0] : '-'}</div>
+      <div class="stat-sub">${topTag ? formatDuration(topTag[1]) : '暂无记录'}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">总记录数</div>
+      <div class="stat-value">${state.records.length}</div>
+      <div class="stat-sub">全部数据</div>
+    </div>
+  `;
+
+  // Today records
+  document.getElementById('today-total').textContent = '合计 ' + formatDuration(totalMin);
+  const container = document.getElementById('dashboard-records');
+  if (recs.length === 0) {
+    container.innerHTML = emptyStateHTML();
+  } else {
+    container.innerHTML = recs.map(r => recordItemHTML(r)).join('');
+  }
+
+  // Update footer
+  document.getElementById('footer-stats').textContent = '共 ' + state.records.length + ' 条记录';
+}
+
+// ============================================================
+// Render: Records list
+// ============================================================
+function setRecordView(view, btn) {
+  ui.recordView = view;
+  document.querySelectorAll('#page-records .seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('date-nav').style.display = view === 'day' ? 'flex' : 'none';
+  document.getElementById('range-nav').style.display = view === 'range' ? 'flex' : 'none';
+  if (view === 'day' && !ui.recordDate) ui.recordDate = new Date();
+  if (view === 'day') updateRecordDateDisplay();
+  renderRecords();
+}
+
+function shiftDate(delta) {
+  if (ui.recordView === 'day') {
+    const d = ui.recordDate || new Date();
+    d.setDate(d.getDate() + delta);
+    ui.recordDate = new Date(d);
+    updateRecordDateDisplay();
+    renderRecords();
+  }
+}
+
+function updateRecordDateDisplay() {
+  if (ui.recordDate) {
+    document.getElementById('record-date-display').textContent = formatDate(ui.recordDate);
+  }
+}
+
+function applyRange() {
+  const s = document.getElementById('range-start').value;
+  const e = document.getElementById('range-end').value;
+  if (!s || !e) { toast('请选择日期范围', 'error'); return; }
+  ui.rangeStart = s;
+  ui.rangeEnd = e;
+  renderRecords();
+}
+
+function renderRecords() {
+  renderTimerBanner('timer-banner-container-2');
+  syncTagSelects();
+  const filterTag = document.getElementById('filter-tag') ? document.getElementById('filter-tag').value : '';
+
+  let recs = [...state.records];
+  if (ui.recordView === 'day' && ui.recordDate) {
+    const ds = formatDate(ui.recordDate);
+    recs = recs.filter(r => r.date === ds);
+  } else if (ui.recordView === 'range' && ui.rangeStart && ui.rangeEnd) {
+    recs = recs.filter(r => r.date >= ui.rangeStart && r.date <= ui.rangeEnd);
+  }
+  if (filterTag) recs = recs.filter(r => r.tag === filterTag);
+  recs.sort((a,b) => a.date === b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date));
+
+  const container = document.getElementById('records-container');
+  if (recs.length === 0) {
+    container.innerHTML = emptyStateHTML();
+    return;
+  }
+
+  // Group by date
+  let html = '';
+  let curDate = '';
+  let dayTotal = 0;
+  const groups = [];
+  let lastGroup = null;
+  recs.forEach(r => {
+    if (r.date !== curDate) {
+      curDate = r.date;
+      lastGroup = {date: r.date, records: [], total: 0};
+      groups.push(lastGroup);
+    }
+    lastGroup.records.push(r);
+    lastGroup.total += (r.duration || 0);
+  });
+
+  html += '<div class="record-list">';
+  groups.forEach(g => {
+    const d = parseDateStr(g.date);
+    const weekday = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+    html += `<div class="record-day-header"><span>${g.date} ${weekday}</span><span class="day-total">合计 ${formatDuration(g.total)}</span></div>`;
+    g.records.forEach(r => { html += recordItemHTML(r); });
+  });
+  html += '</div>';
+  html += `<div style="text-align:center;padding:16px;color:var(--text-faint);font-size:14px">共 ${recs.length} 条记录</div>`;
+  container.innerHTML = html;
+}
+
+function recordItemHTML(r) {
+  const color = getTagColor(r.tag);
+  const escActivity = esc(r.activity);
+  const escNote = esc(r.note || '');
+  return `
+    <div class="record-item">
+      <div class="tag-color" style="background:${color}"></div>
+      <div class="time-block">
+        <div>${r.start} - ${r.end || '?'}</div>
+        <div class="duration">${formatDuration(r.duration)}</div>
+      </div>
+      <div class="activity-block">
+        <div class="activity">${escActivity}</div>
+        ${escNote ? `<div class="note">${escNote}</div>` : ''}
+      </div>
+      <span class="tag-badge" style="background:${color}22;color:${color}">${esc(r.tag)}</span>
+      <div class="actions">
+        <button class="btn btn-icon btn-sm" title="编辑" onclick="openEditModal(${r.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="btn btn-icon btn-sm btn-red" title="删除" onclick="deleteRecord(${r.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+}
+
+function emptyStateHTML() {
+  return `
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <div class="empty-title">暂无记录</div>
+      <div class="empty-desc">点击右上角"记录时间"开始</div>
+    </div>`;
+}
+
+// ============================================================
+// Edit / Delete
+// ============================================================
+function openEditModal(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('edit-date').value = r.date;
+  document.getElementById('edit-start').value = r.start;
+  document.getElementById('edit-end').value = r.end || '';
+  document.getElementById('edit-activity').value = r.activity;
+  document.getElementById('edit-note').value = r.note || '';
+  syncTagSelects();
+  document.getElementById('edit-tag').value = r.tag;
+  openModal('edit-modal');
+}
+
+function saveEdit() {
+  const id = parseInt(document.getElementById('edit-id').value);
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  r.date = document.getElementById('edit-date').value;
+  r.start = document.getElementById('edit-start').value;
+  r.end = document.getElementById('edit-end').value;
+  r.activity = document.getElementById('edit-activity').value.trim();
+  r.tag = document.getElementById('edit-tag').value;
+  r.note = document.getElementById('edit-note').value.trim();
+  if (r.start && r.end) {
+    r.duration = calcDuration(r.start, r.end);
+  }
+  saveState();
+  closeModal('edit-modal');
+  toast('已更新', 'success');
+  renderAll();
+}
+
+function deleteRecord(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  showConfirm('删除记录', `确认删除 "${r.activity}" 这条记录吗？此操作不可撤销。`, () => {
+    state.records = state.records.filter(x => x.id !== id);
+    saveState();
+    toast('已删除', 'success');
+    renderAll();
+  });
+}
+
+// ============================================================
+// Stats
+// ============================================================
+function setStatsView(view, btn) {
+  ui.statsView = view;
+  document.querySelectorAll('#page-stats .seg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (!ui.statsDate) ui.statsDate = new Date();
+  updateStatsDateDisplay();
+  renderStats();
+}
+
+function shiftStatsDate(delta) {
+  if (!ui.statsDate) ui.statsDate = new Date();
+  const d = new Date(ui.statsDate);
+  if (ui.statsView === 'day') d.setDate(d.getDate() + delta);
+  else if (ui.statsView === 'week') d.setDate(d.getDate() + delta * 7);
+  else d.setMonth(d.getMonth() + delta);
+  ui.statsDate = d;
+  updateStatsDateDisplay();
+  renderStats();
+}
+
+function goStatsToday() {
+  ui.statsDate = new Date();
+  updateStatsDateDisplay();
+  renderStats();
+}
+
+function updateStatsDateDisplay() {
+  if (!ui.statsDate) return;
+  const d = ui.statsDate;
+  if (ui.statsView === 'day') {
+    document.getElementById('stats-date-display').textContent = formatDate(d);
+  } else if (ui.statsView === 'week') {
+    const [m, s] = getWeekRange(d);
+    document.getElementById('stats-date-display').textContent = formatDate(m) + ' ~ ' + formatDate(s);
+  } else {
+    document.getElementById('stats-date-display').textContent = d.getFullYear() + '年' + (d.getMonth()+1) + '月';
+  }
+}
+
+function renderStats() {
+  if (!ui.statsDate) ui.statsDate = new Date();
+  const d = ui.statsDate;
+  let startDate, endDate, title;
+
+  if (ui.statsView === 'day') {
+    startDate = endDate = formatDate(d);
+    title = '日统计 ' + formatDate(d);
+  } else if (ui.statsView === 'week') {
+    const [m, s] = getWeekRange(d);
+    startDate = formatDate(m); endDate = formatDate(s);
+    title = '周统计 ' + startDate + ' ~ ' + endDate;
+  } else {
+    startDate = formatDate(new Date(d.getFullYear(), d.getMonth(), 1));
+    endDate = formatDate(new Date(d.getFullYear(), d.getMonth()+1, 0));
+    title = '月统计 ' + d.getFullYear() + '年' + (d.getMonth()+1) + '月';
+  }
+
+  document.getElementById('stats-subtitle').textContent = title;
+  updateStatsDateDisplay();
+
+  const recs = state.records.filter(r => r.date >= startDate && r.date <= endDate).sort((a,b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+  const total = recs.reduce((s,r) => s + (r.duration||0), 0);
+
+  // Overview cards
+  const uniqueTags = [...new Set(recs.map(r => r.tag))];
+  const uniqueDays = [...new Set(recs.map(r => r.date))];
+  const avgPerDay = uniqueDays.length > 0 ? Math.round(total / uniqueDays.length) : 0;
+
+  document.getElementById('stats-overview').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">总时长</div>
+      <div class="stat-value">${formatDuration(total)}</div>
+      <div class="stat-sub">${recs.length} 条记录</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">日均</div>
+      <div class="stat-value">${formatDuration(avgPerDay)}</div>
+      <div class="stat-sub">${uniqueDays.length} 天有记录</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">分类数</div>
+      <div class="stat-value">${uniqueTags.length}</div>
+      <div class="stat-sub">${uniqueDays.length} 天</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">最长单条</div>
+      <div class="stat-value">${recs.length > 0 ? formatDuration(Math.max(...recs.map(r => r.duration||0))) : '-'}</div>
+      <div class="stat-sub">${recs.length > 0 ? recs.find(r => r.duration === Math.max(...recs.map(x => x.duration||0))).activity.slice(0,10) : '暂无'}</div>
+    </div>
+  `;
+
+  // By tag
+  const tagStats = {};
+  recs.forEach(r => {
+    const t = r.tag || '其他';
+    tagStats[t] = (tagStats[t]||0) + (r.duration||0);
+  });
+  const sortedTags = Object.entries(tagStats).sort((a,b) => b[1]-a[1]);
+  const maxTagMin = sortedTags.length > 0 ? sortedTags[0][1] : 1;
+
+  let tagHTML = '<div class="stats-section-title">分类占比</div>';
+  if (sortedTags.length === 0) {
+    tagHTML += '<div class="empty-state"><div class="empty-title">暂无数据</div></div>';
+  } else {
+    tagHTML += sortedTags.map(([tag, mins]) => {
+      const pct = total > 0 ? (mins/total*100) : 0;
+      const barPct = maxTagMin > 0 ? (mins/maxTagMin*100) : 0;
+      return `
+        <div class="tag-bar-row">
+          <div class="tag-bar-label"><span class="color-dot" style="background:${getTagColor(tag)}"></span>${esc(tag)}</div>
+          <div class="tag-bar-track">
+            <div class="tag-bar-fill" style="width:${barPct}%;background:${getTagColor(tag)}"></div>
+          </div>
+          <div class="tag-bar-value">${formatDuration(mins)}</div>
+          <div class="tag-bar-pct">${pct.toFixed(1)}%</div>
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('stats-by-tag').innerHTML = tagHTML;
+
+  // By day (for week/month)
+  const byDaySection = document.getElementById('stats-by-day');
+  if (ui.statsView !== 'day') {
+    byDaySection.style.display = 'block';
+    const dayStats = {};
+    recs.forEach(r => {
+      if (!dayStats[r.date]) dayStats[r.date] = {total: 0, tags: {}};
+      dayStats[r.date].total += (r.duration||0);
+      const t = r.tag || '其他';
+      dayStats[r.date].tags[t] = (dayStats[r.date].tags[t]||0) + (r.duration||0);
+    });
+    const sortedDays = Object.entries(dayStats).sort((a,b) => a[0].localeCompare(b[0]));
+    const maxDay = sortedDays.length > 0 ? Math.max(...sortedDays.map(d => d[1].total)) : 1;
+
+    let dayHTML = '<div class="stats-section-title">逐日趋势</div>';
+    if (sortedDays.length === 0) {
+      dayHTML += '<div class="empty-state"><div class="empty-title">暂无数据</div></div>';
+    } else {
+      dayHTML += sortedDays.map(([date, data]) => {
+        const dd = parseDateStr(date);
+        const weekday = ['日','一','二','三','四','五','六'][dd.getDay()];
+        const barPct = maxDay > 0 ? (data.total/maxDay*100) : 0;
+        const segments = Object.entries(data.tags).map(([tag, mins]) => {
+          const segPct = data.total > 0 ? (mins/data.total*100) : 0;
+          return `<div class="daily-bar-seg" style="width:${segPct}%;background:${getTagColor(tag)}" title="${esc(tag)}: ${formatDuration(mins)}"></div>`;
+        }).join('');
+        return `
+          <div class="daily-bar-row">
+            <div class="daily-bar-date">${date} 周${weekday}</div>
+            <div class="daily-bar-track">${segments}</div>
+            <div class="daily-bar-value">${formatDuration(data.total)}</div>
+          </div>`;
+      }).join('');
+    }
+    byDaySection.innerHTML = dayHTML;
+  } else {
+    byDaySection.style.display = 'none';
+  }
+}
+
+// ============================================================
+// Tags management
+// ============================================================
+function renderTagsPage() {
+  const list = document.getElementById('tag-list');
+  list.innerHTML = state.tags.map((t, i) => {
+    const count = state.records.filter(r => r.tag === t.name).length;
+    return `
+      <div class="tag-row">
+        <div class="tag-info">
+          <span class="color-dot" style="background:${t.color};width:16px;height:16px"></span>
+          <span class="tag-name">${esc(t.name)}</span>
+          <span class="tag-count">${count} 条记录</span>
+        </div>
+        <button class="btn btn-sm" onclick="openEditTagModal(${i})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          编辑
+        </button>
+        <button class="btn btn-sm btn-red" onclick="deleteTag(${i})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>`;
+  }).join('');
+}
+
+function openAddTagModal() {
+  ui.editingTagIndex = -1;
+  ui.selectedColor = '#5b8def';
+  document.getElementById('tag-modal-title').textContent = '新建标签';
+  document.getElementById('tag-name-input').value = '';
+  document.getElementById('tag-edit-index').value = '';
+  resetColorPicker();
+  openModal('tag-modal');
+}
+
+function openEditTagModal(i) {
+  ui.editingTagIndex = i;
+  const t = state.tags[i];
+  ui.selectedColor = t.color;
+  document.getElementById('tag-modal-title').textContent = '编辑标签';
+  document.getElementById('tag-name-input').value = t.name;
+  document.getElementById('tag-edit-index').value = i;
+  resetColorPicker();
+  openModal('tag-modal');
+}
+
+function resetColorPicker() {
+  document.querySelectorAll('.color-pick-swatch').forEach(s => {
+    s.style.border = s.dataset.color === ui.selectedColor ? '2px solid #fff' : '2px solid transparent';
+  });
+}
+
+function saveTag() {
+  const name = document.getElementById('tag-name-input').value.trim();
+  if (!name) { toast('请输入标签名称', 'error'); return; }
+  const idx = ui.editingTagIndex;
+  if (idx >= 0) {
+    // Edit existing
+    const oldName = state.tags[idx].name;
+    state.tags[idx].name = name;
+    state.tags[idx].color = ui.selectedColor;
+    // Update records
+    state.records.forEach(r => { if (r.tag === oldName) r.tag = name; });
+  } else {
+    // Check duplicate
+    if (state.tags.some(t => t.name === name)) { toast('标签已存在', 'error'); return; }
+    state.tags.push({name: name, color: ui.selectedColor});
+  }
+  saveState();
+  closeModal('tag-modal');
+  toast('已保存', 'success');
+  renderAll();
+}
+
+function deleteTag(i) {
+  const t = state.tags[i];
+  const count = state.records.filter(r => r.tag === t.name).length;
+  if (state.tags.length <= 1) { toast('至少保留一个标签', 'error'); return; }
+  showConfirm('删除标签', `确认删除标签 "${t.name}"？${count > 0 ? `关联的 ${count} 条记录将改为"其他"分类。` : ''}`, () => {
+    const fallback = state.tags.find(x => x.name !== t.name);
+    state.records.forEach(r => { if (r.tag === t.name) r.tag = fallback ? fallback.name : '其他'; });
+    state.tags.splice(i, 1);
+    saveState();
+    toast('已删除', 'success');
+    renderAll();
+  });
+}
+
+// Color picker
+document.getElementById('tag-color-picker').addEventListener('click', function(e) {
+  if (e.target.classList.contains('color-pick-swatch')) {
+    ui.selectedColor = e.target.dataset.color;
+    resetColorPicker();
+  }
+});
+
+// ============================================================
+// Export / Import
+// ============================================================
+function exportData() {
+  const data = {records: state.records, tags: state.tags, doing: state.doing, exportedAt: new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'timemaster_export_' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('已导出 ' + state.records.length + ' 条记录', 'success');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.records || !Array.isArray(data.records)) throw new Error('Invalid format');
+      showConfirm('导入数据', `将导入 ${data.records.length} 条记录和 ${data.tags ? data.tags.length : 0} 个标签。${state.records.length > 0 ? '现有数据将被替换。' : ''}`, () => {
+        state.records = data.records;
+        if (data.tags) state.tags = data.tags;
+        state.doing = data.doing || null;
+        saveState();
+        toast('已导入', 'success');
+        renderAll();
+      });
+    } catch(err) {
+      toast('文件格式错误', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============================================================
+// Modal helpers
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function showConfirm(title, body, callback) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-body').textContent = body;
+  ui.confirmCallback = callback;
+  document.getElementById('confirm-ok-btn').onclick = function() {
+    closeModal('confirm-modal');
+    if (ui.confirmCallback) ui.confirmCallback();
+  };
+  openModal('confirm-modal');
+}
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// ============================================================
+// Toast
+// ============================================================
+function toast(msg, type) {
+  type = type || 'info';
+  const container = document.getElementById('toast-container');
+  const icons = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${esc(msg)}</span>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(10px)'; el.style.transition = 'all .3s'; setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+// ============================================================
+// Esc helper
+// ============================================================
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// Render all
+// ============================================================
+function renderAll() {
+  syncTagSelects();
+  renderDashboard();
+  renderRecords();
+  renderStats();
+  renderTagsPage();
+  document.getElementById('footer-stats').textContent = '共 ' + state.records.length + ' 条记录';
+}
+
+// ============================================================
+// Timer tick
+// ============================================================
+setInterval(() => {
+  if (state.doing) {
+    const el = document.getElementById('timer-elapsed');
+    if (el) {
+      const start = new Date(state.doing.startTime);
+      const elapsed = Math.round((new Date() - start) / 60000);
+      el.textContent = formatDuration(elapsed);
+    }
+  }
+}, 1000);
+
+// ============================================================
+// Init
+// ============================================================
+loadState();
+syncTagSelects();
+
+// Set defaults
+document.getElementById('m-date').value = todayStr();
+document.getElementById('m-start').value = nowTimeStr();
+ui.recordDate = new Date();
+ui.statsDate = new Date();
+
+// Keyboard shortcut: Escape closes modals
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+    if (ui.quickPanelOpen) { ui.quickPanelOpen = false; document.querySelectorAll('.quick-panel').forEach(p => p.style.display = 'none'); }
+  }
+  // Ctrl/Cmd + Enter to submit the active form
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    if (ui.quickTab === 'manual' && ui.quickPanelOpen) submitManualLog();
+    else if (ui.quickTab === 'timer' && ui.quickPanelOpen) startTimer();
+  }
+});
+
+renderDashboard();
+</script>
+</body>
+</html>
